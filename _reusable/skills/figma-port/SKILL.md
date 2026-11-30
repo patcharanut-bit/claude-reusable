@@ -41,7 +41,22 @@ python3 -I parse_figma.py node.json
 ```
 (`parse_figma.py` อยู่ข้างไฟล์นี้ — เดินทั้ง tree พิมพ์ type/ขนาด/auto-layout/padding/gap/สี/font/text)
 
-## 5. ดึงภาพ render ยืนยัน
+## 5. สำรวจของที่ reuse ได้ก่อน — อย่าเพิ่งเติมของใหม่
+
+ได้ spec จาก Figma แล้ว **ห้ามลงมือสร้าง token/asset/ฟอนต์/component ใหม่ทันที**
+ให้ไล่ดู codebase ปลายทางก่อนว่ามีของเดิมใช้ซ้ำได้ไหม — ตรงให้ใช้ของเดิม อย่าสร้างซ้ำ
+
+ไล่ตามนี้ (เทียบค่าจาก Figma กับของที่มีอยู่):
+- **สี** → มี color token/theme (CSS var, tailwind config, theme file) ที่ค่าตรงหรือใกล้แล้วไหม → ใช้ตัวเดิม ไม่ตั้งชื่อ token ใหม่ให้สีเดียวกัน
+- **spacing / radius** → มี scale (4/8/12…) หรือ token ที่ครอบค่านี้แล้วไหม → ใช้ step ที่มี อย่าโผล่เลขดิบ
+- **ฟอนต์** → family/น้ำหนักนี้ลง (`@expo-google-fonts`/ไฟล์ ttf) + โหลดใน root แล้วหรือยัง → ถ้ามี ใช้เลย อย่า import ซ้ำ
+- **asset (icon/logo/image)** → มีใน `assets/` หรือชุด icon ที่ใช้อยู่แล้วไหม → ใช้ของเดิม ค่อย export จาก Figma เฉพาะที่ยังไม่มี
+- **component** → มีตัวที่ทำหน้าที่เดียวกัน (ปุ่ม, input, card) อยู่แล้วไหม → ต่อยอด/ส่ง prop แทนเขียนใหม่
+
+เจอว่า **ต่างเล็กน้อย** (เช่นสีเพี้ยนนิด, spacing คลาด 1 step) → **ทักก่อน** ว่าจะใช้ของเดิมหรือเพิ่มใหม่ อย่าตัดสินใจเงียบ ๆ
+สรุปสั้น ๆ ว่าอะไร reuse อะไรต้องสร้างใหม่ แล้วค่อยไปข้อถัดไป
+
+## 6. ดึงภาพ render ยืนยัน
 
 ```bash
 curl -s -H "X-Figma-Token: $TOKEN" \
@@ -50,7 +65,7 @@ curl -s -H "X-Figma-Token: $TOKEN" \
 ```
 export asset (โลโก้/ไอคอน vector): เรียก images endpoint ที่ node นั้นได้ PNG พื้นโปร่ง
 
-## 6. map Figma → RN
+## 7. map Figma → RN
 
 - **หน่วย:** เฟรมมือถือ (กว้าง ~375–414) = points 1:1 กับ RN → ใช้เลขตรง ๆ
 - **auto-layout** → `flex` + `gap` (RN รองรับ `gap`); `paddingX/Y` → padding; align → justify/align
@@ -59,7 +74,7 @@ export asset (โลโก้/ไอคอน vector): เรียก images en
 - **font weight** → RN ไม่ synth bold จากฟอนต์ custom: แต่ละน้ำหนัก = คนละ family/ไฟล์
   - `@expo-google-fonts/*`: **import ttf จาก subpath** (`.../400Regular/Xxx_400Regular.ttf`) ไม่ใช่จาก package root — import จาก root ดึง ttf ทุกน้ำหนักเข้า bundle (บวมเป็น MB)
 
-## 7. ข้อควรระวัง (review checklist)
+## 8. ข้อควรระวัง (review checklist)
 
 - **ไม่วาดเอง:** status bar (เวลา/แบต/wifi) + home indicator = OS วาด → ใช้ `SafeAreaView` + `expo-status-bar`
 - **ค่าตัวอย่างใน mockup** (เช่นอีเมล/จุดรหัสผ่านที่เห็น) = sample ไม่ใช่ UI ว่าง → ทำเป็น placeholder/`secureTextEntry` จริง
