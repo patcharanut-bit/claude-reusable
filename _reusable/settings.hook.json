@@ -1,5 +1,5 @@
 {
-  "_comment": "ก๊อปเนื้อใน hooks ไปวางที่ .claude/settings.json ของ project ใหม่ (ลบ _comment ออกก่อน — JSON จริงห้ามมี comment). settings.hook.json นี้คือ copy ที่ track ใน git ได้ เพราะ .claude/ ตัวจริงมักโดน gitignore",
+  "_comment": "ก๊อปเนื้อใน hooks ไปวางที่ .claude/settings.json ของ project ใหม่ (ลบ _comment ออกก่อน — JSON จริงห้ามมี comment) และก๊อปโฟลเดอร์ hooks/ ไป .claude/hooks/ ด้วย. settings.hook.json นี้คือ copy ที่ track ใน git ได้ เพราะ .claude/ ตัวจริงมักโดน gitignore. PreToolUse Edit|Write = check-before-edit.sh (เตือน checklist เฉพาะไฟล์โค้ด ไม่ block). PreToolUse Bash = guard-bash.sh (BLOCK exit 2 เฉพาะ rm -rf / git push --force / reset --hard / clean -f). PostToolUse Edit|Write = lint-changed.sh (lint เฉพาะไฟล์ที่แก้).",
   "hooks": {
     "PreToolUse": [
       {
@@ -7,7 +7,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'เตือน: (1) ขอ approve diff ก่อนตามกฎ (2) ตรวจ review checklist ตาม CLAUDE.md (3) หลัง commit ต้อง re-read+verify'"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-before-edit.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.sh\""
           }
         ]
       }
